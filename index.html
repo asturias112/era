@@ -10,91 +10,143 @@
 <title>Control ERA · SEPA</title>
 <style>
 :root{
-  --azul:#2F4A68; --azul2:#1b2b3d; --fondo:#0f1720; --card:#18232f; --borde:#2c3b4c;
-  --txt:#eef2f6; --gris:#9aa8b6; --verde:#2fae66; --ambar:#f0a020; --rojo:#e3262e; --celeste:#3d8fd6;
+  --azul:#2F4A68; --azul2:#1b2b3d; --fondo:#0f1720; --card:#18232f; --borde:#3a4c60;
+  --txt:#fff; --gris:#bcc8d4; --verde:#2fae66; --ambar:#ffb020; --rojo:#e3262e; --celeste:#3d8fd6; --k:1;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--fondo);color:var(--txt);font-family:Verdana,system-ui,sans-serif;font-size:15px}
-button{font-family:inherit;cursor:pointer}
-header{position:sticky;top:0;z-index:5;background:var(--azul2);border-bottom:2px solid var(--azul);padding:8px 10px}
-.hrow{display:flex;align-items:center;gap:8px}
-.htitle{font-weight:bold;font-size:17px;flex:1;line-height:1.15}.htitle small{display:block;font-weight:normal;font-size:11px;color:var(--gris)}
-.logo{height:44px;width:auto;background:#fff;border-radius:8px;padding:3px 5px}
-.hbtn{background:var(--azul);color:#fff;border:0;border-radius:8px;padding:8px 10px;font-size:14px}
-.stats{display:flex;gap:10px;margin-top:6px;font-size:13px;color:var(--gris);flex-wrap:wrap;align-items:center}
-.stats b{color:var(--txt);font-size:18px}
-.pill{border-radius:20px;padding:2px 8px;font-size:12px;border:1px solid var(--borde)}
-.pill.on{border-color:var(--verde);color:var(--verde)}
+/* Todo va en rem: el tamaño de letra se cambia con Aa (cfg.txt) y sube solo en tablet */
+html{font-size:calc(16px*var(--k));-webkit-text-size-adjust:100%}
+@media (min-width:700px){html{font-size:calc(22px*var(--k))}}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font-family:Verdana,system-ui,sans-serif}
+body{font-size:1rem}
+button,select{font-family:inherit;cursor:pointer}
+header{background:var(--azul2);padding:.5rem .6rem 0}
+.hrow{display:flex;align-items:center;gap:.5rem}
+.htitle{font-weight:bold;font-size:1.15rem;flex:1;line-height:1.15;white-space:nowrap}
+@media (max-width:500px){html.gr .htitle{font-size:0}}
+@media (max-width:385px){.htitle{font-size:0}}
+@media (min-width:900px){header{display:flex;align-items:center;gap:1rem}header .hrow{flex:1;order:2}header .parque{flex:1;margin:0;order:1}header .logo,header .htitle{display:block}}
+.logo{height:2.6rem;width:auto;background:#fff;border-radius:8px;padding:3px 5px}
+.hbtn{background:var(--azul);color:#fff;border:0;border-radius:10px;padding:.6rem .7rem;font-size:1rem;font-weight:bold;min-height:2.9rem}
+.parque{display:flex;align-items:center;gap:.6rem;margin-top:.5rem}
+.parque span{font-size:1rem;color:var(--gris)}
+select{flex:1;min-width:0;width:100%;background:#0f1720;color:#fff;border:2px solid #5d7fa6;border-radius:10px;padding:.6rem;font-size:1.15rem;font-weight:bold;min-height:3rem}
+select.falta{border-color:var(--ambar);color:var(--ambar)}
+.stats{position:sticky;top:0;z-index:5;background:var(--azul2);border-bottom:2px solid var(--azul);padding:.35rem .6rem;display:flex;gap:.2rem .9rem;font-size:1rem;color:var(--gris);flex-wrap:wrap;align-items:center}
+.stats b{color:var(--txt);font-size:1.35rem}
+.pill{border-radius:20px;padding:.1rem .6rem;font-size:.85rem;border:1px solid var(--borde)}
+.pill.on{border-color:var(--verde);color:#7fe0a8}
 .pill.off{border-color:var(--ambar);color:var(--ambar)}
-.demo{background:var(--ambar);color:#000;text-align:center;font-weight:bold;font-size:12px;padding:3px}
-.sectores{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 0}
-.chip{white-space:nowrap;border:1px solid var(--borde);background:var(--card);color:var(--txt);border-radius:20px;padding:7px 12px;font-size:14px}
+.demo{background:var(--ambar);color:#000;text-align:center;font-weight:bold;font-size:.9rem;padding:.25rem}
+.sectores{display:flex;gap:.4rem;overflow-x:auto;padding:.5rem .6rem 0}
+.chip{white-space:nowrap;border:1px solid var(--borde);background:var(--card);color:var(--txt);border-radius:20px;padding:.5rem .9rem;font-size:1rem}
 .chip.sel{background:var(--azul);border-color:#5d7fa6}
-main{padding:10px;padding-bottom:110px}
-.vacio{color:var(--gris);text-align:center;margin-top:30px;line-height:1.6}
+main{padding:.6rem;padding-bottom:7rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:.7rem;align-items:start}
+.vacio,.fuera-t{grid-column:1/-1}
+.vacio{color:var(--gris);text-align:center;margin-top:1.5rem;line-height:1.6;font-size:1.1rem}
 .vacio img{width:220px;max-width:70%;background:#fff;border-radius:14px;padding:10px;margin-bottom:14px}
-.card{background:var(--card);border:2px solid var(--borde);border-radius:14px;margin-bottom:12px;overflow:hidden}
-.card.ok{border-color:#245a3c}
+.card{background:var(--card);border:3px solid var(--borde);border-radius:14px;overflow:hidden}
+.card.ok{border-color:#2c7a4f}
 .card.pronto{border-color:var(--ambar)}
 .card.control{border-color:var(--ambar);animation:parpA 1s infinite}
 .card.retirada{border-color:var(--rojo);animation:parpR .8s infinite}
 .card.saliendo{border-color:var(--celeste)}
 @keyframes parpR{50%{background:#4a1316}}
 @keyframes parpA{50%{background:#3d2e0e}}
-.ctop{display:flex;align-items:center;gap:8px;padding:8px 10px 0}
-.sector{background:var(--azul);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:bold}
-.estado{margin-left:auto;font-weight:bold;font-size:13px;padding:3px 8px;border-radius:6px}
-.e-ok{background:#1f4d33;color:#bff0d2}.e-pronto{background:var(--ambar);color:#000}
-.e-control{background:var(--ambar);color:#000}.e-retirada{background:var(--rojo);color:#fff}
-.e-saliendo{background:var(--celeste);color:#fff}.e-fuera{background:#333;color:#ccc}
-.nombres{padding:4px 10px 0;font-size:17px;font-weight:bold}
-.live{padding:4px 10px 8px}
-.tiempos{font-size:13px;color:var(--gris);display:flex;gap:12px;flex-wrap:wrap}
+.estado{font-weight:bold;font-size:1.3rem;padding:.4rem .6rem;text-align:center}
+.e-ok{background:#1f5c3b;color:#fff}.e-pronto,.e-control{background:var(--ambar);color:#000}
+.e-retirada{background:var(--rojo);color:#fff}.e-saliendo{background:#1f5f96;color:#fff}.e-fuera{background:#3a3f45;color:#fff}
+.nombres{padding:.5rem .7rem 0;font-size:1.7rem;font-weight:bold;line-height:1.15;overflow-wrap:anywhere}
+.sector{display:block;font-size:1.1rem;color:#a9d0f5;font-weight:bold;margin-top:.1rem}
+.live{padding:.4rem .7rem .6rem}
+.tiempos{font-size:1rem;color:var(--gris);display:flex;gap:.1rem .9rem;flex-wrap:wrap}
 .tiempos b{color:var(--txt)}
-table.pr{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
-table.pr th{color:var(--gris);font-weight:normal;font-size:11px;text-align:left;padding:2px 4px}
-table.pr td{padding:4px;border-top:1px solid var(--borde)}
-table.pr tr.lim td{color:#ffb3b6;font-weight:bold}
-.aviso{margin-top:6px;font-size:14px;font-weight:bold}
-.aviso.r{color:#ff7a80}.aviso.a{color:var(--ambar)}.aviso.v{color:#8fe0b0}.aviso.g{color:var(--gris);font-weight:normal}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px 8px}
-.b{border:0;border-radius:10px;padding:16px 6px;font-size:16px;font-weight:bold;color:#fff;min-height:56px}
-.b-lleg{background:#2b6cb0}.b-ctrl{background:#556b82}.b-avis{background:var(--ambar);color:#000}.b-sal{background:var(--verde)}
+.crono{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem}
+.crono div{background:#0f1720;border-radius:10px;padding:.35rem .5rem;text-align:center;font-size:.9rem;color:var(--gris);line-height:1.2}
+.crono b{display:block;font-size:2.1rem;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums}
+.crono .am{background:var(--ambar);color:#000}.crono .am b{color:#000}
+.crono .ro{background:var(--rojo);color:#fff}
+.bomb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.2rem .5rem;border-top:1px solid var(--borde);margin-top:.5rem;padding-top:.4rem;align-items:end}
+.bomb .quien{grid-column:1/-1;font-size:1.05rem;font-weight:bold;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.bomb .quien small{font-weight:normal;color:var(--gris);font-size:.9rem}
+.bomb div span{display:block;font-size:.9rem;color:var(--gris)}
+.bomb div b{font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.bomb .salir b{color:#ffd166;font-size:2rem}
+.bomb.lim .quien b{color:#ffb3b6}
+.aviso{margin-top:.5rem;font-size:1.15rem;font-weight:bold;line-height:1.3}
+.aviso.r{color:#ff9a9f}.aviso.a{color:var(--ambar)}.aviso.v{color:#8fe0b0}.aviso.g{color:var(--gris);font-weight:normal;font-size:1rem}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:0 .6rem .6rem}
+.b{border:0;border-radius:12px;padding:.7rem .3rem;font-size:1.15rem;font-weight:bold;color:#fff;min-height:4rem;line-height:1.15}
+.b small{font-size:.85rem;font-weight:normal}
+.b-lleg{background:#2b6cb0}.b-ctrl{background:#556b82}.b-avis{background:var(--ambar);color:#000}.b-sal{background:#1f8a4d}
 .b.full{grid-column:1/3}
-.mini{display:flex;gap:6px;padding:0 8px 8px}
-.mini button{flex:1;background:transparent;border:1px solid var(--borde);color:var(--gris);border-radius:8px;padding:8px;font-size:13px}
-.fab{position:fixed;left:10px;right:10px;bottom:12px;z-index:6;background:var(--rojo);color:#fff;border:0;border-radius:14px;padding:18px;font-size:19px;font-weight:bold;box-shadow:0 4px 16px #000a}
-.fuera-t{color:var(--gris);font-size:13px;margin:18px 2px 6px;border-top:1px solid var(--borde);padding-top:10px}
+.mini{display:flex;gap:.5rem;padding:0 .6rem .6rem}
+.mini button{flex:1;background:transparent;border:1px solid var(--borde);color:var(--gris);border-radius:10px;padding:.6rem;font-size:1rem}
+.fab{position:fixed;left:.6rem;right:.6rem;bottom:.7rem;z-index:6;background:var(--rojo);color:#fff;border:0;border-radius:14px;padding:1.1rem;font-size:1.3rem;font-weight:bold;box-shadow:0 4px 16px #000a}
+.fab.peq{padding:.7rem;font-size:1.15rem}
+.fuera-t{color:var(--gris);font-size:1.1rem;margin-top:.6rem;border-top:1px solid var(--borde);padding-top:.6rem}
 .modal{position:fixed;inset:0;background:#000c;z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#1d2a38;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px;max-height:92vh;overflow:auto}
-.sheet h2{margin:0 0 4px;font-size:18px}
-.sub{color:var(--gris);font-size:13px;margin-bottom:10px}
-label{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
-input,textarea{width:100%;background:#0f1720;color:var(--txt);border:1px solid var(--borde);border-radius:10px;padding:12px;font-size:18px;font-family:inherit}
-input.big{font-size:28px;text-align:center;font-weight:bold}
-.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.acciones{display:flex;gap:8px;margin-top:14px}
-.acciones button{flex:1;border:0;border-radius:10px;padding:15px;font-size:16px;font-weight:bold}
-.ok-b{background:var(--verde);color:#fff}.cn-b{background:#3a4a5c;color:#fff}.rj-b{background:var(--rojo);color:#fff}
-.err{color:#ff7a80;font-size:13px;margin-top:8px;min-height:16px}
-.chipsel{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-pre{white-space:pre-wrap;background:#0f1720;border:1px solid var(--borde);border-radius:10px;padding:10px;font-size:12px;max-height:45vh;overflow:auto}
-.nota{font-size:12px;color:var(--gris);line-height:1.5;margin-top:10px}
-.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px;border-radius:8px;border:1px solid var(--borde);background:var(--card);color:var(--txt)}
-.seg button.sel{background:var(--azul)}
-.ver{color:var(--gris);font-size:11px;text-align:center;margin-top:12px}
+.sheet{background:#1d2a38;width:100%;max-width:42rem;border-radius:16px 16px 0 0;padding:.9rem .9rem 0;max-height:96vh;max-height:96dvh;overflow:auto}
+.sheet:has(.ent){max-width:42rem}
+@media (min-width:1000px){.sheet:has(.ent){max-width:96vw}.ent{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}}
+.sheet h2{margin:0 0 .2rem;font-size:1.4rem}
+.sub{color:var(--gris);font-size:1rem;margin-bottom:.5rem;line-height:1.35}
+label{display:block;font-size:1rem;color:var(--gris);margin:.7rem 0 .25rem}
+input,textarea{width:100%;background:#0f1720;color:var(--txt);border:1px solid #5d7fa6;border-radius:10px;padding:.7rem;font-size:1.2rem;font-family:inherit}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;align-items:end}
+.acciones{display:flex;gap:.5rem;margin-top:.8rem}
+.acciones.pie{box-shadow:0 1rem 0 #1d2a38;position:sticky;bottom:0;background:#1d2a38;padding:.6rem 0 .8rem;margin-top:.2rem;z-index:3}
+.acciones:last-of-type{padding-bottom:.9rem}
+.acciones button{flex:1;border:0;border-radius:12px;padding:.9rem .4rem;font-size:1.15rem;font-weight:bold;min-height:3.4rem}
+.ok-b{background:#1f8a4d;color:#fff}.cn-b{background:#46586c;color:#fff}.rj-b{background:var(--rojo);color:#fff}
+.err{color:#ff9a9f;font-size:1.1rem;font-weight:bold;margin-top:.4rem}
+.avi{color:var(--ambar);font-size:1.05rem;font-weight:bold;margin-top:.4rem}
+.chipsel{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+/* Indicativos */
+.huecos{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+.hueco{border:2px dashed #5d7fa6;border-radius:12px;background:transparent;color:var(--gris);font-size:1rem;padding:.4rem;min-height:3.6rem}
+.hueco.lleno{border:2px solid var(--verde);background:#163526;color:#fff;font-size:1.6rem;font-weight:bold;overflow-wrap:anywhere}
+.inds{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr));gap:.45rem;margin-top:.6rem}
+.ind{background:var(--azul);color:#fff;border:2px solid #5d7fa6;border-radius:12px;font-size:1.3rem;font-weight:bold;min-height:3.4rem;padding:.2rem}
+.ind.jt{background:#1f5f96}.ind.otro{background:transparent;font-size:1rem}
+.ind.sel{background:#1f8a4d;border-color:#7fe0a8}
+.ind:disabled{opacity:.45;font-size:1rem;line-height:1.1}
+/* Rueda de presión */
+.rq{text-align:center;font-size:1.25rem;font-weight:bold;margin:.7rem 0 .3rem;overflow-wrap:anywhere}
+.rq small{display:block;font-size:.9rem;font-weight:normal;color:var(--gris)}
+.rueda{position:relative;height:13.5rem;border-radius:14px;background:#0f1720;border:2px solid var(--ambar);overflow:hidden}
+.rueda.conf{border-color:var(--verde)}
+.rueda .marco{z-index:0;position:absolute;left:0;right:0;top:5.4rem;height:2.7rem;background:#ffb02033;border-top:2px solid var(--ambar);border-bottom:2px solid var(--ambar);pointer-events:none}
+.rueda.conf .marco{background:#2fae6640;border-color:var(--verde)}
+.rueda .rl{position:relative;z-index:1;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;padding:5.4rem 0;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
+.rueda .rl::-webkit-scrollbar{display:none}
+.rueda .rl div{height:2.7rem;line-height:2.7rem;scroll-snap-align:center;text-align:center;font-size:1.4rem;color:#8c9bab;font-variant-numeric:tabular-nums}
+.rueda .rl div.c{color:#fff;font-size:2.6rem;font-weight:bold}
+.rueda.nc{opacity:.25;pointer-events:none;border-color:var(--borde)}
+.rb{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.4rem}
+.rb button,.ncb{background:#46586c;color:#fff;border:0;border-radius:10px;font-size:1.15rem;font-weight:bold;min-height:3rem}
+.ncb{width:100%;margin-top:.4rem;background:transparent;border:1px solid #5d7fa6;font-size:1rem;font-weight:normal}
+.ncb.sel{background:var(--ambar);color:#000;font-weight:bold}
+.rst{text-align:center;font-size:.95rem;font-weight:bold;color:var(--ambar);margin-top:.3rem;min-height:1.3rem}.rst.conf{color:#7fe0a8}
+pre{white-space:pre-wrap;background:#0f1720;border:1px solid var(--borde);border-radius:10px;padding:.7rem;font-size:1rem;max-height:45vh;overflow:auto}
+.nota{font-size:1rem;color:var(--gris);line-height:1.45;margin-top:.6rem}
+.seg{display:flex;gap:.4rem}.seg button{flex:1;padding:.7rem .2rem;border-radius:10px;border:1px solid var(--borde);background:var(--card);color:var(--txt);font-size:1.05rem}
+.seg button.sel{background:#2b6cb0;font-weight:bold}
+.ver{color:var(--gris);font-size:.9rem;text-align:center;margin:.8rem 0}
 </style>
 </head>
 <body>
 <header>
   <div class="hrow">
     <img class="logo" alt="SEPA" src="logo.png">
-    <div class="htitle">Control ERA<small>SEPA</small></div>
+    <div class="htitle">Control ERA</div>
+    <button class="hbtn" data-a="letra" aria-label="Tamaño de letra">Aa</button>
     <button class="hbtn" data-a="registro">Registro</button>
     <button class="hbtn" data-a="config">⚙</button>
   </div>
-  <div class="stats" id="stats"></div>
+  <div class="parque"><span>Parque</span><select id="parque" aria-label="Parque"></select></div>
 </header>
+<div class="stats" id="stats"></div>
 <div id="demo"></div>
 <div class="sectores" id="sectores"></div>
 <main id="lista"></main>
@@ -102,16 +154,16 @@ pre{white-space:pre-wrap;background:#0f1720;border:1px solid var(--borde);border
 <div id="modal"></div>
 
 <script>
-const VERSION='1.0 (29/11/2026)';
+const VERSION='1.1 (15/12/2026) · criterio en borrador';
 /* ============ ESTADO ============ */
 const KEY='sepa_control_era_v1';
 let MEM=null;
 function fresh(){return{
-  cfg:{reserva:50,vol:6.8,carga:300,marcas:'10,20',margen:5,tmax:'',preaviso:5,sonido:true,speed:1},
+  cfg:{parque:'',txt:1,reserva:50,extra:0,cad:5,vol:6.8,carga:300,tmax:'',preaviso:5,sonido:true,speed:1},
   clk:{r:Date.now(),s:Date.now()},
   inicio:Date.now(), bins:[], hist:[]
 }}
-function load(){try{const t=localStorage.getItem(KEY);if(t)return JSON.parse(t)}catch(e){} return MEM}
+function load(){try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);o.cfg={...fresh().cfg,...o.cfg};return o}}catch(e){} return MEM}
 function save(){MEM=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load()||fresh();
 let filtro='Todos';
@@ -120,19 +172,48 @@ let filtro='Todos';
 function now(){return S.clk.s+(Date.now()-S.clk.r)*S.cfg.speed}
 function setSpeed(v){const n=now();S.clk={r:Date.now(),s:n};S.cfg.speed=v;save()}
 
+/* ============ PARQUES E INDICATIVOS ============
+   n: número de parque (sistema nuevo, el de SEPA Guía) · q: efectivos. Indicativos: J-n (jefe de turno) y n-1…n-q.
+   Para cambiar cantidades basta con tocar q. Grupo de Rescate: GR-1 a GR-4, sin jefe de turno. */
+const PARQUES=[
+  {id:'9',n:9,nom:'Avilés',q:8},{id:'15',n:15,nom:'Barres',q:5},{id:'18',n:18,nom:'Cangas del Narcea',q:7},{id:'2',n:2,nom:'Cangas de Onís',q:7},
+  {id:'8',n:8,nom:'Caso',q:4},{id:'11',n:11,nom:'Grado',q:5},
+  {id:'16',n:16,nom:'Grandas de Salime',q:4},{id:'19',n:19,nom:'Ibias',q:4},{id:'5',n:5,nom:'La Morgal',q:10},
+  {id:'1',n:1,nom:'Llanes',q:7},{id:'6',n:6,nom:'Mieres',q:7},{id:'3',n:3,nom:'Piloña',q:5},{id:'10',n:10,nom:'Pravia',q:5},
+  {id:'12',n:12,nom:'Proaza',q:5},{id:'7',n:7,nom:'SMRA',q:7},{id:'13',n:13,nom:'Somiedo',q:4},{id:'17',n:17,nom:'Tineo',q:5},
+  {id:'14',n:14,nom:'Valdés',q:7},{id:'4',n:4,nom:'Villaviciosa',q:5},{id:'GR',n:'GR',nom:'Grupo de Rescate',q:4,sinJ:true}
+];
+const parqueDe=id=>PARQUES.find(p=>p.id===id);
+const indicativos=p=>!p?[]:[...(p.sinJ?[]:['J-'+p.n]),...Array.from({length:p.q},(_,i)=>p.n+'-'+(i+1))];
+const opcParques=sel=>`<option value="">Elige parque…</option>`+PARQUES.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${p.nom}${p.n?` · ${p.n}`:''}</option>`).join('');
+function pintarParque(){const e=$('parque');e.innerHTML=opcParques(S.cfg.parque);e.className=S.cfg.parque?'':'falta'}
+function aplicarLetra(){document.documentElement.style.setProperty('--k',S.cfg.txt||1);document.documentElement.classList.toggle('gr',S.cfg.txt>1)}
+const bar=p=>p==null?'—':p<50?'&lt;50':p, barT=p=>p==null?'—':p<50?'<50':p;
+
 /* ============ UTILIDADES ============ */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hh=t=>{if(!t)return'—';return new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
 const hm=t=>{if(!t)return'—';return new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})};
 function dur(ms){if(ms==null||!isFinite(ms))return'—';const neg=ms<0;ms=Math.abs(ms);const s=Math.floor(ms/1000),m=Math.floor(s/60),x=s%60;return(neg?'-':'')+m+':'+String(x).padStart(2,'0')}
-const marcas=()=>String(S.cfg.marcas).split(/[,; ]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);
 
 /* ============ CÁLCULO ============ */
 function serie(b,k){
   const pts=[{t:b.tE,p:b.pIni[k],tipo:'entrada'}];
   b.lect.forEach(l=>{if(l.p[k]!=null)pts.push({t:l.t,p:l.p[k],tipo:l.tipo})});
   return pts;
+}
+// Lo gastado en la ida: hasta la llegada, más lo gastado hasta cada nueva posición desde la lectura anterior
+function ida(b,k){
+  let g=null, prev=b.pIni[k], falta=false;
+  for(const l of b.lect){
+    const p=l.p[k], mueve=l.tipo==='llegada'||l.tipo==='posicion';
+    if(p==null){if(mueve)falta=true;continue}
+    if(l.tipo==='llegada'||(g==null&&falta))g=b.pIni[k]-p;
+    else if(l.tipo==='posicion'||falta)g=(g||0)+Math.max(0,prev-p);
+    falta=false;prev=p;
+  }
+  return g;
 }
 function calcB(b,k,T){
   const R=+S.cfg.reserva, pts=serie(b,k), last=pts[pts.length-1];
@@ -143,23 +224,16 @@ function calcB(b,k,T){
     else{const f=pts[0],dt2=(last.t-f.t)/60000; if(dt2>=0.5&&f.p>last.p) rate=(f.p-last.p)/dt2;}
   }
   const pEst=rate?Math.max(0,last.p-rate*(T-last.t)/60000):last.p;
-  const lleg=b.lect.find(l=>l.tipo==='llegada');
-  const pLleg=lleg?lleg.p[k]:null;
-  // Umbral: lo gastado en llegar + reserva. Antes de llegar: punto de equilibrio (pIni+R)/2
-  const umbral=pLleg!=null?(b.pIni[k]-pLleg)+R:(b.pIni[k]+R)/2;
+  // Con llegada: salir cuando quede lo gastado en la ida + R. Sin llegada: mitad de la inicial + R (más margen a propósito).
+  const X=+S.cfg.extra||0, g=ida(b,k);
+  const umbral=g!=null?g+R+X:b.pIni[k]/2+R+X;
   const minRet=rate?(pEst-umbral)/rate:null;
   return{nombre:b.n[k],pIni:b.pIni[k],last,rate,pEst,umbral,minRet,ret:pEst<=umbral};
 }
 function marcasEstado(b,T){
-  const mg=(+S.cfg.margen)*60000, lects=b.lect.map(l=>l.t);
-  let pendiente=null, proxima=null;
-  for(const m of marcas()){
-    const due=b.tE+m*60000;
-    if(lects.some(t=>t>=due-mg))continue;
-    if(T>=due){if(pendiente==null)pendiente=m}
-    else if(proxima==null){proxima={m,due}}
-  }
-  return{pendiente,proxima};
+  // Una lectura cada cad minutos, contados desde la última (o desde la entrada)
+  const cad=Math.max(1,+S.cfg.cad||5), due=Math.max(b.tE,...b.lect.map(l=>l.t))+cad*60000;
+  return T>=due?{pendiente:due,proxima:null}:{pendiente:null,proxima:due};
 }
 function calc(b){
   const T=b.tS||now();
@@ -221,7 +295,7 @@ function render(){
   if(!S.bins.length)h=`<div class="vacio"><img src="logo.png" alt=""><br>Sin binomios registrados.<br>Pulsa <b>＋ ENTRADA DE BINOMIO</b> cuando un binomio entre con ERA.</div>`;
   h+=dentro.map(cardHTML).join('');
   if(fuera.length)h+=`<div class="fuera-t">Han salido (${fuera.length})</div>`+fuera.map(cardHTML).join('');
-  $('lista').innerHTML=h;
+  $('lista').innerHTML=h;document.querySelector('.fab').classList.toggle('peq',S.bins.length>0);
   $('demo').innerHTML=S.cfg.speed!==1?`<div class="demo">MODO PRUEBA · reloj acelerado ×${S.cfg.speed} — no usar en intervención real</div>`:'';
   tick();
 }
@@ -231,14 +305,15 @@ function cardHTML(b){
     const lleg=b.lect.some(l=>l.tipo==='llegada');
     const L=[];
     if(!lleg)L.push(`<button class="b b-lleg" data-a="lect" data-t="llegada" data-id="${b.id}">LLEGADA<br><small>a zona</small></button>`);
+    else L.push(`<button class="b b-lleg" data-a="lect" data-t="posicion" data-id="${b.id}">NUEVA POSICIÓN<br><small>siguen avanzando</small></button>`);
     L.push(`<button class="b b-ctrl" data-a="lect" data-t="control" data-id="${b.id}">CONTROL<br><small>presión</small></button>`);
     if(!b.tA)L.push(`<button class="b b-avis" data-a="aviso" data-id="${b.id}">AVISO RETIRADA</button>`);
     L.push(`<button class="b b-sal${L.length%2===0?' full':''}" data-a="salida" data-id="${b.id}">SALIDA</button>`);
     btns=`<div class="btns">${L.join('')}</div>`;
   }
   return`<div class="card" id="c_${b.id}">
-    <div class="ctop"><span class="sector">${esc(b.sector||'Sin sector')}</span><span class="estado" id="e_${b.id}"></span></div>
-    <div class="nombres">${esc(b.n[0])} · ${esc(b.n[1])}</div>
+    <div class="estado" id="e_${b.id}"></div>
+    <div class="nombres">${esc(b.n[0])} · ${esc(b.n[1])}<span class="sector">${esc(b.sector||'Sin sector')}</span></div>
     <div class="live" id="l_${b.id}"></div>
     ${btns}
     <div class="mini">
@@ -262,27 +337,23 @@ function tick(){
     const e=$('e_'+b.id);e.className='estado e-'+r.est;e.textContent=ETQ[r.est];
     const lleg=b.lect.find(l=>l.tipo==='llegada');
     let h=`<div class="tiempos">
-      <span>Entrada <b>${hm(b.tE)}</b></span>
-      <span>Dentro <b>${dur(r.T-b.tE)}</b></span>
-      <span>Llegada a zona <b>${lleg?dur(lleg.t-b.tE):'—'}</b></span>
-      ${b.tA?`<span>Aviso <b>${hm(b.tA)}</b></span>`:''}
-      ${b.tS?`<span>Salida <b>${hm(b.tS)}</b></span>`:''}
-    </div>
-    <table class="pr"><tr><th></th><th>Inicial</th><th>Última</th><th>Estimada</th><th>Retirar a</th></tr>
-    ${r.c.map((c,k)=>`<tr class="${k===r.lim&&!b.tS?'lim':''}"><td>${esc(c.nombre.split(' ')[0])}</td><td>${c.pIni}</td>
-      <td>${c.last.p}<br><small style="color:var(--gris)">${hm(c.last.t)}</small></td>
-      <td>${Math.round(c.pEst)}${c.rate?`<br><small style="color:var(--gris)">${c.rate.toFixed(1)} bar/min</small>`:''}</td>
-      <td>${Math.round(c.umbral)}</td></tr>`).join('')}
-    </table>`;
-    if(b.tS)h+=`<div class="aviso g">Tiempo total con ERA: ${dur(b.tS-b.tE)}</div>`;
-    else if(b.tA)h+=`<div class="aviso v">Retirada avisada a las ${hm(b.tA)} · pulsar SALIDA cuando salgan</div>`;
-    else{
-      if(r.ret)h+=`<div class="aviso r">⚠ ${r.porTiempo?'Tiempo máximo alcanzado':'Presión estimada ≤ presión de retirada'} — ordenar salida</div>`;
-      else if(isFinite(r.minRet))h+=`<div class="aviso ${r.est==='pronto'?'a':'v'}">Retirada estimada en ${dur(r.minRet*60000)} (limita ${esc(r.c[r.lim].nombre.split(' ')[0])})</div>`;
-      else h+=`<div class="aviso g">Sin consumo medido aún: la estimación empieza con la primera lectura tras la entrada</div>`;
-      if(r.me.pendiente!=null)h+=`<div class="aviso a">⏱ Control ${r.me.pendiente}' pendiente — pedir presión por radio</div>`;
-      else if(r.me.proxima)h+=`<div class="aviso g">Próximo control ${r.me.proxima.m}' en ${dur(r.me.proxima.due-r.T)}</div>`;
-    }
+      <span>Entrada <b>${hm(b.tE)}</b></span><span>Dentro <b>${dur(r.T-b.tE)}</b></span>
+      <span>Llegada <b>${lleg?'a los '+dur(lleg.t-b.tE):'—'}</b></span>
+      ${b.tA?`<span>Aviso <b>${hm(b.tA)}</b></span>`:''}${b.tS?`<span>Salida <b>${hm(b.tS)}</b></span>`:''}
+    </div>`;
+    if(!b.tS&&!b.tA){
+      const pend=r.me.pendiente!=null, hay=isFinite(r.minRet);
+      h+=`<div class="crono"><div class="${pend?'am':''}">${pend?'Pedir presión: retraso':'Pedir presión en'}<b>${pend?dur(r.T-r.me.pendiente):dur(r.me.proxima-r.T)}</b></div>
+        <div class="${r.ret?'ro':r.est==='pronto'?'am':''}">${r.ret?'Retirada':'Retirada en'}<b>${r.ret?'YA':hay?dur(r.minRet*60000):'—'}</b></div></div>`;
+      if(r.ret)h+=`<div class="aviso r">⚠ ${r.porTiempo?'Tiempo máximo alcanzado':'Presión estimada en el límite'}: ordenar salida</div>`;
+      if(pend)h+=`<div class="aviso a">Pedir presión por radio${lleg?'':'.<br>«¿Seguís orientados? ¿Cuánto os falta?»'}</div>`;
+    }else if(b.tS)h+=`<div class="aviso g">Tiempo total con ERA: ${dur(b.tS-b.tE)}</div>`;
+    else h+=`<div class="aviso v">Retirada avisada a las ${hm(b.tA)}. Pulsar SALIDA cuando estén fuera.</div>`;
+    h+=r.c.map((c,k)=>`<div class="bomb ${k===r.lim&&!b.tS?'lim':''}">
+      <div class="quien"><b>${esc(c.nombre)}${k===r.lim&&!b.tS?' · va más justo':''}</b><small>Entró con ${c.pIni}${c.rate?` · gasta ${c.rate.toFixed(1)} bar/min`:''}</small></div>
+      <div><span>Última ${hm(c.last.t)}</span><b>${bar(c.last.p)}</b></div>
+      <div><span>${b.tS?'Salió con':'Estimada'}</span><b>${b.tS?bar(b.pSal&&b.pSal[k]):Math.round(c.pEst)}</b></div>
+      <div class="salir"><span>Salir a</span><b>${Math.ceil(c.umbral-1e-6)}</b></div></div>`).join('');
     $('l_'+b.id).innerHTML=h;
   });
   $('stats').innerHTML=`<span>Dentro: <b>${dentro}</b> efectivos · <b>${bins}</b> binomios</span>
@@ -296,61 +367,129 @@ function tick(){
 setInterval(tick,1000);
 
 /* ============ MODALES ============ */
-function abrir(h){$('modal').innerHTML=`<div class="modal" data-a="fondo"><div class="sheet">${h}</div></div>`;const i=$('modal').querySelector('input');if(i)setTimeout(()=>i.focus(),80)}
+function abrir(h){$('modal').innerHTML=`<div class="modal" data-a="fondo"><div class="sheet">${h}</div></div>`}
 function cerrar(){$('modal').innerHTML=''}
 const binId=id=>S.bins.find(b=>b.id===id);
 
+/* Rueda de presión: 320 a 50 de uno en uno. Arranca en un valor de partida SIN confirmar:
+   cuenta solo cuando se gira o se toca, para no guardar un valor que nadie ha comunicado. */
+const PMAX=320,PMIN=50; let RU={};
+function rueda(id,titulo,sub,nc,baja){
+  const n=PMAX-PMIN+1+(baja?1:0);
+  return`<div><div class="rq">${titulo}${sub?`<small>${sub}</small>`:''}</div>
+  <div class="rueda" id="${id}" data-baja="${baja?1:''}"><div class="marco"></div><div class="rl" tabindex="0" role="spinbutton" aria-label="Presión en bar">${Array.from({length:n},(_,i)=>`<div>${PMAX-i<PMIN?'&lt;50':PMAX-i}</div>`).join('')}</div></div>
+  <div class="rst" id="${id}_s"></div>
+  <div class="rb"><button data-a="paso" data-id="${id}" data-v="-10">− 10</button><button data-a="paso" data-id="${id}" data-v="10">+ 10</button></div>
+  ${nc?`<button class="ncb" data-a="nc" data-id="${id}">${nc}</button>`:''}</div>`;
+}
+function montar(id,ini){
+  const w=$(id),l=w.querySelector('.rl'),u={l,conf:false,nc:false,mov:0,cur:null}; RU[id]=u;
+  const H=()=>l.firstChild.getBoundingClientRect().height;
+  const max=l.children.length-1;
+  u.idx=()=>Math.max(0,Math.min(max,Math.round(l.scrollTop/H())));
+  u.val=()=>PMAX-u.idx();
+  u.ir=v=>{l.scrollTop=Math.max(0,Math.min(max,PMAX-v))*H();u.pinta()};
+  u.pinta=()=>{const i=u.idx();if(i!==u.cur){if(u.cur!=null)l.children[u.cur].className='';l.children[i].className='c';u.cur=i}
+    w.className='rueda'+(u.conf?' conf':'')+(u.nc?' nc':'');
+    const s=$(id+'_s');s.className='rst'+(u.conf||u.nc?' conf':'');s.textContent=u.nc?'Sin dato':u.conf?'✓ '+(u.val()<PMIN?'menos de 50':u.val()+' bar'):'Gira o toca para fijar';u.cb&&u.cb()};
+  const ok=()=>{if(!u.conf&&$('err'))$('err').textContent='';u.conf=true;u.pinta()};
+  l.addEventListener('scroll',()=>{u.mov=Date.now();u.pinta()},{passive:true});
+  l.addEventListener('touchmove',ok,{passive:true});l.addEventListener('wheel',ok,{passive:true});
+  l.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(d){e.preventDefault();ok();u.ir(u.val()+d)}});
+  l.addEventListener('click',e=>{const i=[...l.children].indexOf(e.target);if(i>=0){l.scrollTop=i*H()}ok()});
+  u.ir(ini);
+}
+function paso(id,d){const u=RU[id];if(u.nc)nc(id);u.conf=true;u.ir(u.val()+d)}
+function nc(id){const u=RU[id];u.nc=!u.nc;const b=document.querySelector(`.ncb[data-id="${id}"]`);b.classList.toggle('sel',u.nc);u.pinta()}
+// Devuelve la presión, null (no comunicada) o lanza el motivo por el que aún no vale
+function leer(id,quien){const u=RU[id];
+  if(u.nc)return null;
+  if(Date.now()-u.mov<160)throw'Espera a que pare la rueda.';
+  if(!u.conf)throw`Falta fijar la presión de ${quien}.`;
+  return u.val();
+}
+
+const zona=sec=>`<label>Zona / sector</label><input id="sec" value="${esc(sec[sec.length-1]||'')}" placeholder="p. ej. Planta 1" autocomplete="off">${sec.length?`<div class="chipsel">${sec.map(s=>`<button class="chip" data-a="setsec" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}`;
+let NU=null; // binomio que se está preparando
 function modalNuevo(){
   const sec=sectoresUsados();
-  abrir(`<h2>Entrada de binomio</h2><div class="sub">La hora de entrada se registra al pulsar ENTRAR.</div>
-  <div class="dos"><div><label>Bombero 1</label><input id="n1" autocomplete="off"></div><div><label>Bombero 2</label><input id="n2" autocomplete="off"></div></div>
-  <div class="dos"><div><label>Presión inicial B1 (bar)</label><input id="p1" class="big" type="number" inputmode="numeric" placeholder="${S.cfg.carga}"></div>
-  <div><label>Presión inicial B2 (bar)</label><input id="p2" class="big" type="number" inputmode="numeric" placeholder="${S.cfg.carga}"></div></div>
-  <label>Zona / sector</label><input id="sec" value="${esc(sec[sec.length-1]||'')}" placeholder="p. ej. Planta 1, Sector A" autocomplete="off">
-  ${sec.length?`<div class="chipsel">${sec.map(s=>`<button class="chip" data-a="setsec" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+  NU={sel:[null,null],parque:S.cfg.parque,otro:false};
+  abrir(`<h2>Entrada de binomio</h2><div class="ent"><div>
+  <div class="parque"><span>Parque</span><select id="nparque" aria-label="Parque de los bomberos"></select></div>
+  <div class="huecos" id="huecos"></div><div class="inds" id="inds"></div><div id="otrobox"></div>
+  <div class="hz">${zona(sec)}</div></div><div>
+  <div class="dos">${rueda('p1','<span id="rn1"></span>','Presión inicial')}${rueda('p2','<span id="rn2"></span>','Presión inicial')}</div>
+  <div class="avi" id="avi"></div></div></div>
   <div class="err" id="err"></div>
-  <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="entrar">ENTRAR</button></div>`);
+  <div class="acciones pie"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="entrar">ENTRAR</button></div>`);
+  pintarNuevo();
+  montar('p1',S.cfg.carga);montar('p2',S.cfg.carga);
+  const av=()=>{const q=['p1','p2'].filter(x=>RU[x].conf&&RU[x].val()<270).length;$('avi').textContent=q?'Menos de 270 bar: cambiar la botella, salvo riesgo vital.':''};
+  RU.p1.cb=RU.p2.cb=av;
+}
+function pintarNuevo(){
+  const p=parqueDe(NU.parque),d=S.bins.filter(b=>!b.tS).flatMap(b=>b.n);
+  const se=$('nparque');se.innerHTML=opcParques(NU.parque);se.className=p?'':'falta';
+  $('huecos').innerHTML=NU.sel.map((x,k)=>`<button class="hueco ${x?'lleno':''}" data-a="quitar" data-v="${k}">${x?esc(x):`Bombero ${k+1}`}</button>`).join('');
+  const li=indicativos(p);
+  $('inds').innerHTML=li.map(x=>{const den=d.includes(x);return`<button class="ind ${x[0]==='J'?'jt':''} ${NU.sel.includes(x)?'sel':''}" data-a="ind" data-v="${x}" ${den?'disabled':''}>${x}${den?'<br>dentro':''}</button>`}).join('')
+    +`<button class="ind otro" data-a="otro">Otro…</button>`;
+  $('otrobox').innerHTML=NU.otro?`<label>Otro indicativo o nombre</label><div class="dos" style="grid-template-columns:1fr auto"><input id="otxt" autocomplete="off"><button class="hbtn" data-a="otrook">Añadir</button></div>`:'';
+  [0,1].forEach(k=>$('rn'+(k+1)).textContent=NU.sel[k]||`Bombero ${k+1}`);
+}
+function elegir(x){
+  const i=NU.sel.indexOf(x);
+  if(i>=0)NU.sel[i]=null;
+  else{const h=NU.sel.indexOf(null);if(h<0)return $('err').textContent='Ya hay dos. Toca uno de arriba para quitarlo.';NU.sel[h]=x}
+  $('err').textContent='';pintarNuevo();
+}
+function otroOk(){
+  const x=$('otxt').value.trim();if(!x)return;
+  if(S.bins.some(b=>!b.tS&&b.n.includes(x)))return $('err').textContent=`${x} ya está dentro.`;
+  if(NU.sel.includes(x))return $('err').textContent=`${x} ya está elegido.`;
+  if(!NU.sel.includes(null))return $('err').textContent='Ya hay dos. Toca uno de arriba para quitarlo.';
+  NU.otro=false;elegir(x);
 }
 function entrar(){
-  const t=now();
-  const n1=$('n1').value.trim(),n2=$('n2').value.trim();
-  const p1=$('p1').value===''?NaN:+$('p1').value, p2=$('p2').value===''?NaN:+$('p2').value;
-  if(!n1||!n2)return $('err').textContent='Faltan los nombres.';
-  if(!(p1>0&&p1<=330)||!(p2>0&&p2<=330))return $('err').textContent='Presiones iniciales: comprobar en el manómetro (1–330 bar).';
-  S.bins.push({id:'b'+t.toString(36)+Math.random().toString(36).slice(2,5),n:[n1,n2],pIni:[p1,p2],sector:$('sec').value.trim(),
+  const t=now();let q;
+  if(NU.sel.includes(null))return $('err').textContent='Elige los dos bomberos.';
+  try{q=[leer('p1',NU.sel[0]),leer('p2',NU.sel[1])]}catch(m){if(typeof m!=='string')throw m;return $('err').textContent=m}
+  S.bins.push({id:'b'+t.toString(36)+Math.random().toString(36).slice(2,5),n:[...NU.sel],pIni:q,sector:$('sec').value.trim(),
     tE:t,tA:null,tS:null,lect:[],obs:'',undo:[]});
   save();cerrar();render();
 }
 function modalLect(id,tipo){
-  const b=binId(id),t=now();
-  abrir(`<h2>${tipo==='llegada'?'Llegada a zona de trabajo':'Control de presión'}</h2>
-  <div class="sub">${esc(b.n[0])} · ${esc(b.n[1])} — hora registrada: <b>${hh(t)}</b>${tipo==='llegada'?` (tardaron ${dur(t-b.tE)})`:''}</div>
-  <div class="dos"><div><label>${esc(b.n[0])} (bar)</label><input id="q1" class="big" type="number" inputmode="numeric"></div>
-  <div><label>${esc(b.n[1])} (bar)</label><input id="q2" class="big" type="number" inputmode="numeric"></div></div>
-  <div class="nota">Si solo comunica uno, deja el otro en blanco.</div>
+  const b=binId(id),t=now(),u=[0,1].map(k=>serie(b,k).pop().p);
+  abrir(`<h2>${{llegada:'Llegada a zona',posicion:'Nueva posición'}[tipo]||'Control de presión'}</h2>
+  <div class="sub">Hora <b>${hh(t)}</b>${tipo==='llegada'?` · tardaron ${dur(t-b.tE)}`:''}</div>
+  <div class="dos">${[0,1].map(k=>rueda('q'+(k+1),esc(b.n[k]),`Última: ${bar(u[k])}`,'No comunica',true)).join('')}</div>
   <div class="err" id="err"></div>
-  <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="guardarlect" data-id="${id}" data-t="${tipo}" data-h="${t}">GUARDAR</button></div>`);
+  <div class="acciones pie"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="guardarlect" data-id="${id}" data-t="${tipo}" data-h="${t}">GUARDAR</button></div>`);
+  montar('q1',u[0]);montar('q2',u[1]);
 }
 function guardarLect(id,tipo,t){
-  const b=binId(id);
-  const v=x=>x===''?null:+x;
-  const q=[v($('q1').value),v($('q2').value)];
-  if(q[0]==null&&q[1]==null)return $('err').textContent='Introduce al menos una presión.';
-  for(let k=0;k<2;k++){if(q[k]!=null){
-    if(!(q[k]>=0&&q[k]<=330))return $('err').textContent='Presión fuera de rango.';
-    const ult=serie(b,k).pop().p;
-    if(q[k]>ult+5)return $('err').textContent=`${b.n[k]}: ${q[k]} bar es mayor que la última lectura (${ult}). Revisa el dato.`;
-  }}
+  const b=binId(id);let q;
+  try{q=[leer('q1',b.n[0]),leer('q2',b.n[1])]}catch(m){if(typeof m!=='string')throw m;return $('err').textContent=m}
+  if(q[0]==null&&q[1]==null)return $('err').textContent='Hace falta al menos una presión.';
+  for(let k=0;k<2;k++)if(q[k]!=null){const ult=serie(b,k).pop().p;
+    if(q[k]>ult+5)return $('err').textContent=`${b.n[k]}: ${q[k]} bar es más que la última lectura (${ult}). Revisa el dato.`}
   b.lect.push({t,tipo,p:q});b.lect.sort((a,c)=>a.t-c.t);b.undo.push({a:'lect',t});
   save();cerrar();render();
 }
 function aviso(id){const b=binId(id);b.tA=now();b.undo.push({a:'aviso'});save();render()}
 function salida(id){
-  const b=binId(id);
-  abrir(`<h2>Salida del binomio</h2><div class="sub">${esc(b.n[0])} · ${esc(b.n[1])} — se registrará la hora al confirmar.</div>
-  <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="salidaok" data-id="${id}">HAN SALIDO</button></div>`);
+  const b=binId(id),u=[0,1].map(k=>serie(b,k).pop().p);
+  abrir(`<h2>Salida del binomio</h2><div class="sub">Confirma que ves fuera a los dos y anota la presión final.</div>
+  <div class="dos">${[0,1].map(k=>rueda('s'+(k+1),esc(b.n[k]),`Última: ${bar(u[k])}`,'Sin dato',true)).join('')}</div>
+  <div class="err" id="err"></div>
+  <div class="acciones pie"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="salidaok" data-id="${id}">HAN SALIDO</button></div>`);
+  montar('s1',u[0]);montar('s2',u[1]);
 }
-function salidaOk(id){const b=binId(id);b.tS=now();if(!b.tA){b.tA=b.tS;b.undo.push({a:'aviso'})}b.undo.push({a:'salida'});save();cerrar();render()}
+function salidaOk(id){
+  const b=binId(id);let q;
+  try{q=[leer('s1',b.n[0]),leer('s2',b.n[1])]}catch(m){if(typeof m!=='string')throw m;return $('err').textContent=m}
+  b.pSal=q;b.tS=now();if(!b.tA){b.tA=b.tS;b.undo.push({a:'aviso'})}b.undo.push({a:'salida'});save();cerrar();render();
+}
 function deshacer(id){
   const b=binId(id),u=b.undo[b.undo.length-1];if(!u)return;
   const txt={lect:'la última lectura de presión',aviso:'el aviso de retirada',salida:'la salida'}[u.a];
@@ -361,7 +500,7 @@ function deshacerOk(id){
   const b=binId(id),u=b.undo.pop();
   if(u.a==='lect'){const i=b.lect.findIndex(l=>l.t===u.t);if(i>=0)b.lect.splice(i,1)}
   if(u.a==='aviso')b.tA=null;
-  if(u.a==='salida')b.tS=null;
+  if(u.a==='salida'){b.tS=null;b.pSal=null}
   save();cerrar();render();
 }
 function notas(id){const b=binId(id);
@@ -373,36 +512,38 @@ function notasOk(id){binId(id).obs=$('obs').value;save();cerrar();render()}
 function modalConfig(){
   const c=S.cfg;
   abrir(`<h2>Configuración</h2>
-  <div class="dos"><div><label>Reserva de seguridad (bar)</label><input id="c_res" type="number" inputmode="numeric" value="${c.reserva}"></div>
+  <label>Tamaño de letra</label>
+  <div class="seg">${[[1,'Normal'],[1.2,'Grande'],[1.4,'Muy grande']].map(([v,t])=>`<button class="${(c.txt||1)===v?'sel':''}" data-a="txt" data-v="${v}">${t}</button>`).join('')}</div>
+  <div class="dos"><div><label>Reserva mínima (bar)</label><input id="c_res" type="number" inputmode="numeric" value="${c.reserva}"></div>
   <div><label>Preaviso de retirada (min)</label><input id="c_pre" type="number" inputmode="numeric" value="${c.preaviso}"></div></div>
   <div class="dos"><div><label>Botella (litros)</label><input id="c_vol" type="number" step="0.1" inputmode="decimal" value="${c.vol}"></div>
   <div><label>Presión de carga (bar)</label><input id="c_car" type="number" inputmode="numeric" value="${c.carga}"></div></div>
-  <label>Controles programados (min desde la entrada)</label><input id="c_mar" value="${esc(c.marcas)}">
-  <div class="dos"><div><label>Un contacto dentro de los X min previos anula el control</label><input id="c_mg" type="number" inputmode="numeric" value="${c.margen}"></div>
-  <div><label>Tiempo máximo dentro (min, vacío = sin límite)</label><input id="c_tmx" type="number" inputmode="numeric" value="${c.tmax}"></div></div>
+  <div class="dos"><div><label>Pedir presión cada (min)</label><input id="c_cad" type="number" inputmode="numeric" value="${c.cad}"></div>
+  <div><label>Aire extra para descontaminación (bar)</label><input id="c_ext" type="number" inputmode="numeric" value="${c.extra}"></div></div>
+  <div class="dos">  <div><label>Tiempo máximo dentro (min, vacío = sin límite)</label><input id="c_tmx" type="number" inputmode="numeric" value="${c.tmax}"></div></div>
   <label>Sonido y vibración</label>
   <div class="seg"><button class="${c.sonido?'sel':''}" data-a="son" data-v="1">Sí</button><button class="${!c.sonido?'sel':''}" data-a="son" data-v="0">No</button></div>
   <label>Reloj (solo para pruebas en despacho)</label>
   <div class="seg">${[1,10,60].map(v=>`<button class="${c.speed===v?'sel':''}" data-a="vel" data-v="${v}">×${v}</button>`).join('')}</div>
-  <div class="nota"><b>Criterio de retirada (pendiente de validar por el SEPA):</b> se avisa cuando la presión estimada del bombero que antes llegue a su límite baja de <i>lo que gastó en llegar a la zona + la reserva</i>. Antes de comunicar la llegada se usa el punto medio (presión inicial + reserva) / 2. La presión estimada se extrapola con el consumo entre las dos últimas lecturas. Si hay tiempo máximo, también se avisa al alcanzarlo.</div>
+  <div class="nota"><b>Criterio de retirada (pendiente de validar por el SEPA):</b> se avisa cuando la presión estimada baja de <i>lo gastado en la ida + la reserva</i>. Mientras no comunican la llegada, el límite es la mitad de la presión inicial + la reserva. Si avanzan a una nueva posición, ese gasto se suma a la ida. Manda el bombero que antes llegue a su límite. La presión estimada se extrapola con el consumo entre las dos últimas lecturas. Si hay tiempo máximo, también se avisa al alcanzarlo.</div>
   <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="configok">GUARDAR</button></div>
   <div class="ver">Control ERA · versión ${VERSION}</div>`);
 }
 function configOk(){
   const c=S.cfg;
-  c.reserva=+$('c_res').value||50;c.preaviso=+$('c_pre').value||0;c.vol=+$('c_vol').value||6.8;c.carga=+$('c_car').value||300;
-  c.marcas=$('c_mar').value;c.margen=+$('c_mg').value||0;c.tmax=$('c_tmx').value;
+  c.reserva=Math.max(50,+$('c_res').value||50);c.preaviso=+$('c_pre').value||0;c.vol=+$('c_vol').value||6.8;c.carga=+$('c_car').value||300;
+  c.cad=Math.max(1,+$('c_cad').value||5);c.extra=Math.max(0,+$('c_ext').value||0);c.tmax=$('c_tmx').value;
   save();cerrar();render();
 }
 function textoRegistro(){
-  let t=`CONTROL DE ERA — registro de intervención\nInicio del registro: ${new Date(S.inicio).toLocaleString('es-ES')}\nReserva: ${S.cfg.reserva} bar · Botella: ${S.cfg.vol} L\n`;
+  let t=`CONTROL DE ERA — registro de intervención\nInicio del registro: ${new Date(S.inicio).toLocaleString('es-ES')}\nParque: ${parqueDe(S.cfg.parque)?.nom||'—'}\nReserva: ${S.cfg.reserva} bar · Botella: ${S.cfg.vol} L\n`;
   if(S.cfg.speed!==1)t+=`ATENCIÓN: registro hecho en modo prueba (reloj ×${S.cfg.speed})\n`;
   S.bins.forEach((b,i)=>{
     const lleg=b.lect.find(l=>l.tipo==='llegada');
     t+=`\n#${i+1} ${b.n[0]} / ${b.n[1]} — Sector: ${b.sector||'—'}\n`;
     t+=`  Entrada ${hh(b.tE)} · P. inicial ${b.pIni[0]} / ${b.pIni[1]} bar\n`;
-    b.lect.forEach(l=>{t+=`  ${l.tipo==='llegada'?'Llegada':'Control'} ${hh(l.t)} (+${dur(l.t-b.tE)}) · ${l.p[0]??'—'} / ${l.p[1]??'—'} bar\n`});
-    t+=`  Aviso retirada ${hh(b.tA)} · Salida ${hh(b.tS)}${b.tS?` · Total ${dur(b.tS-b.tE)}`:' · SIGUE DENTRO'}\n`;
+    b.lect.forEach(l=>{t+=`  ${{llegada:'Llegada',posicion:'Nueva posición'}[l.tipo]||'Control'} ${hh(l.t)} (+${dur(l.t-b.tE)}) · ${barT(l.p[0])} / ${barT(l.p[1])} bar\n`});
+    t+=`  Aviso retirada ${hh(b.tA)} · Salida ${hh(b.tS)}${b.pSal&&b.pSal.some(x=>x!=null)?` con ${barT(b.pSal[0])} / ${barT(b.pSal[1])} bar`:''}${b.tS?` · Total ${dur(b.tS-b.tE)}`:' · SIGUE DENTRO'}\n`;
     if(lleg)t+=`  Tiempo hasta zona de trabajo: ${dur(lleg.t-b.tE)}\n`;
     if(b.obs)t+=`  Obs.: ${b.obs.replace(/\n/g,' ')}\n`;
   });
@@ -434,27 +575,35 @@ async function compartir(){
 }
 
 /* ============ EVENTOS ============ */
+document.addEventListener('change',e=>{
+  if(e.target.id==='parque'){S.cfg.parque=e.target.value;save();pintarParque()}
+  if(e.target.id==='nparque'){NU.parque=e.target.value;NU.otro=false;if(!S.cfg.parque){S.cfg.parque=NU.parque;save();pintarParque()}pintarNuevo()}
+});
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,id=el.dataset.id;
   if(a==='fondo'&&e.target!==el)return;
   ({
-    fondo:cerrar,cerrar,nuevo:modalNuevo,entrar,config:modalConfig,configOk,registro:modalRegistro,
+    fondo:cerrar,cerrar,nuevo:modalNuevo,entrar,config:modalConfig,configok:configOk,registro:modalRegistro,
     nuevaint:nuevaInt,nuevaok:nuevaOk,descargar,compartir,
     filtro:()=>{filtro=el.dataset.v;render()},
     setsec:()=>{$('sec').value=el.dataset.v},
+    ind:()=>elegir(el.dataset.v),quitar:()=>{NU.sel[+el.dataset.v]=null;pintarNuevo()},otro:()=>{NU.otro=!NU.otro;pintarNuevo();$('otxt')&&$('otxt').focus()},otrook:otroOk,
+    paso:()=>paso(id,+el.dataset.v),nc:()=>nc(id),
+    letra:()=>{const L=[1,1.2,1.4];S.cfg.txt=L[(L.indexOf(S.cfg.txt)+1)%3];save();aplicarLetra();render()},
     lect:()=>modalLect(id,el.dataset.t),
     guardarlect:()=>guardarLect(id,el.dataset.t,+el.dataset.h),
     aviso:()=>aviso(id),salida:()=>salida(id),salidaok:()=>salidaOk(id),
     deshacer:()=>deshacer(id),deshacerok:()=>deshacerOk(id),
     notas:()=>notas(id),notasok:()=>notasOk(id),
     son:()=>{S.cfg.sonido=el.dataset.v==='1';save();modalConfig()},
+    txt:()=>{S.cfg.txt=+el.dataset.v;save();aplicarLetra();modalConfig();render()},
     vel:()=>{setSpeed(+el.dataset.v);modalConfig();render()},
     copiar:async()=>{try{await navigator.clipboard.writeText(textoRegistro());el.textContent='Copiado ✓'}catch(err){$('err').textContent='No se pudo copiar: mantén pulsado el texto y cópialo a mano.'}}
   }[a]||(()=>{}))();
 });
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-render();
+aplicarLetra();pintarParque();render();
 </script>
 </body>
 </html>
