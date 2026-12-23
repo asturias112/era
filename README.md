@@ -10,7 +10,9 @@ Control de aire de los equipos de respiración autónoma por binomios, para el m
 - Registro por binomio: indicativos, sector y presión inicial de cada bombero. Horas con un toque: entrada, llegada a zona, controles, aviso de retirada y salida.
 - Consumo de cada bombero (bar/min) a partir de las presiones comunicadas y presión estimada en tiempo real. Rige el bombero con menos aire o mayor consumo.
 - Límite de retirada: lo gastado en la ida + 50 bar. Sin llegada comunicada, mitad de la inicial + 50. Una nueva posición suma su gasto a la ida. **Criterio pendiente de validar por el SEPA.**
-- Pide presión cada 5 min (configurable) desde la última lectura, sin tope de tiempo. Registra la presión de salida.
+- Pide presión cada 5 min desde la última lectura y hasta la salida, también después del aviso de retirada. Registra la presión de salida.
+- La orden de retirada se mantiene aunque una lectura posterior baje el límite: solo la anula el mando («Anular orden»), y queda en el registro.
+- La reserva (50 bar) y los 5 min son fijos (`CRIT` en `index.html`); no se cambian desde la app.
 - Funciona sin cobertura, mantiene la pantalla encendida con binomios dentro, y el registro se comparte o descarga al cerrar.
 
 Todo se guarda solo en el dispositivo. No hay servidor ni login.

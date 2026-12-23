@@ -51,6 +51,7 @@ main{padding:.6rem;padding-bottom:7rem;display:grid;grid-template-columns:repeat
 .card.control{border-color:var(--ambar);animation:parpA 1s infinite}
 .card.retirada{border-color:var(--rojo);animation:parpR .8s infinite}
 .card.saliendo{border-color:var(--celeste)}
+.card.pide{border-color:var(--ambar);animation:parpA 1s infinite}
 @keyframes parpR{50%{background:#4a1316}}
 @keyframes parpA{50%{background:#3d2e0e}}
 .estado{font-weight:bold;font-size:1.3rem;padding:.4rem .6rem;text-align:center}
@@ -154,16 +155,18 @@ pre{white-space:pre-wrap;background:#0f1720;border:1px solid var(--borde);border
 <div id="modal"></div>
 
 <script>
-const VERSION='1.1 (15/12/2026) · criterio en borrador';
+const VERSION='1.2 (23/12/2026) · criterio en borrador';
 /* ============ ESTADO ============ */
 const KEY='sepa_control_era_v1';
 let MEM=null;
+/* Criterio fijo: no se cambia desde la app. Debe decir lo mismo que la instrucción de trabajo. */
+const CRIT={reserva:50,cad:5};
 function fresh(){return{
-  cfg:{parque:'',txt:1,reserva:50,extra:0,cad:5,vol:6.8,carga:300,tmax:'',preaviso:5,sonido:true,speed:1},
+  cfg:{parque:'',txt:1,...CRIT,extra:0,vol:6.8,carga:300,tmax:'',preaviso:5,sonido:true,speed:1},
   clk:{r:Date.now(),s:Date.now()},
   inicio:Date.now(), bins:[], hist:[]
 }}
-function load(){try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);o.cfg={...fresh().cfg,...o.cfg};return o}}catch(e){} return MEM}
+function load(){try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);o.cfg={...fresh().cfg,...o.cfg,...CRIT};return o}}catch(e){} return MEM}
 function save(){MEM=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load()||fresh();
 let filtro='Todos';
@@ -230,6 +233,8 @@ function calcB(b,k,T){
   const minRet=rate?(pEst-umbral)/rate:null;
   return{nombre:b.n[k],pIni:b.pIni[k],last,rate,pEst,umbral,minRet,ret:pEst<=umbral};
 }
+// Deja fijada la orden de retirada en cuanto se alcanza el límite
+function fijarRetirada(b,r){if(!b.tS&&!b.tA&&!b.tR&&r.retC){b.tR=r.T;save();return true}}
 function marcasEstado(b,T){
   // Una lectura cada cad minutos, contados desde la última (o desde la entrada)
   const cad=Math.max(1,+S.cfg.cad||5), due=Math.max(b.tE,...b.lect.map(l=>l.t))+cad*60000;
@@ -242,7 +247,7 @@ function calc(b){
   const lim=key(c[1])<key(c[0])?1:0;
   const tmax=+S.cfg.tmax;
   const porTiempo=tmax>0 && (T-b.tE)>=tmax*60000;
-  const ret=c[0].ret||c[1].ret||porTiempo;
+  const retC=c[0].ret||c[1].ret||porTiempo, ret=retC||!!b.tR; // tR: orden ya dada, se mantiene hasta que el mando la anule
   const mr=c[lim].minRet;
   const minTmax=tmax>0?(b.tE+tmax*60000-T)/60000:null;
   const minRet=[mr,minTmax].filter(x=>x!=null).reduce((a,x)=>Math.min(a,x),Infinity);
@@ -254,7 +259,7 @@ function calc(b){
   else if(me.pendiente!=null)est='control';
   else if(isFinite(minRet)&&minRet<=+S.cfg.preaviso)est='pronto';
   else est='ok';
-  return{c,lim,ret,porTiempo,minRet,me,est,T};
+  return{c,lim,ret,retC,porTiempo,minRet,me,est,T};
 }
 
 /* ============ SONIDO / VIBRACIÓN / PANTALLA ============ */
@@ -318,6 +323,7 @@ function cardHTML(b){
     ${btns}
     <div class="mini">
       <button data-a="notas" data-id="${b.id}">📝 Observaciones${b.obs?' ●':''}</button>
+      <button data-a="anular" data-id="${b.id}" id="a_${b.id}" hidden>Anular orden</button>
       ${b.undo.length?`<button data-a="deshacer" data-id="${b.id}">↶ Deshacer</button>`:''}
     </div>
   </div>`;
@@ -327,14 +333,15 @@ const avisados={};
 function tick(){
   let dentro=0,bins=0,alarmaR=false,alarmaC=false;
   S.bins.forEach(b=>{
-    const r=calc(b);
+    const r=calc(b);fijarRetirada(b,r);
     if(!b.tS){dentro+=2;bins++}
     if(r.est==='retirada')alarmaR=true;
-    if(r.est==='control'){const k=b.id+'_m'+r.me.pendiente;if(!avisados[k]){avisados[k]=1;alarmaC=true}}
+    if(r.est==='control'||(r.est==='saliendo'&&r.me.pendiente!=null)){const k=b.id+'_m'+r.me.pendiente;if(!avisados[k]){avisados[k]=1;alarmaC=true}}
     const card=$('c_'+b.id);
     if(!card)return;
-    card.className='card '+r.est;
-    const e=$('e_'+b.id);e.className='estado e-'+r.est;e.textContent=ETQ[r.est];
+    const pide=r.est==='saliendo'&&r.me.pendiente!=null;card.className='card '+r.est+(pide?' pide':'');
+    const e=$('e_'+b.id);e.className='estado e-'+r.est;e.textContent=ETQ[r.est]+(pide?' · PEDIR PRESIÓN':'');
+    $('a_'+b.id).hidden=!(r.est==='retirada'&&!r.retC);
     const lleg=b.lect.find(l=>l.tipo==='llegada');
     let h=`<div class="tiempos">
       <span>Entrada <b>${hm(b.tE)}</b></span><span>Dentro <b>${dur(r.T-b.tE)}</b></span>
@@ -345,10 +352,12 @@ function tick(){
       const pend=r.me.pendiente!=null, hay=isFinite(r.minRet);
       h+=`<div class="crono"><div class="${pend?'am':''}">${pend?'Pedir presión: retraso':'Pedir presión en'}<b>${pend?dur(r.T-r.me.pendiente):dur(r.me.proxima-r.T)}</b></div>
         <div class="${r.ret?'ro':r.est==='pronto'?'am':''}">${r.ret?'Retirada':'Retirada en'}<b>${r.ret?'YA':hay?dur(r.minRet*60000):'—'}</b></div></div>`;
-      if(r.ret)h+=`<div class="aviso r">⚠ ${r.porTiempo?'Tiempo máximo alcanzado':'Presión estimada en el límite'}: ordenar salida</div>`;
+      if(r.ret)h+=`<div class="aviso r">⚠ ${!r.retC?`Orden de retirada de las ${hm(b.tR)}. Sigue en pie`:r.porTiempo?'Tiempo máximo alcanzado':'Presión estimada en el límite'}: ordenar salida</div>`;
+      if(r.ret&&!r.retC)h+=`<div class="aviso g">Con la última lectura ya no están en el límite. Solo el mando puede anular la orden.</div>`;
       if(pend)h+=`<div class="aviso a">Pedir presión por radio${lleg?'':'.<br>«¿Seguís orientados? ¿Cuánto os falta?»'}</div>`;
     }else if(b.tS)h+=`<div class="aviso g">Tiempo total con ERA: ${dur(b.tS-b.tE)}</div>`;
-    else h+=`<div class="aviso v">Retirada avisada a las ${hm(b.tA)}. Pulsar SALIDA cuando estén fuera.</div>`;
+    else h+=`<div class="crono"><div class="${pide?'am':''}">${pide?'Pedir presión: retraso':'Pedir presión en'}<b>${pide?dur(r.T-r.me.pendiente):dur(r.me.proxima-r.T)}</b></div>
+        <div>Desde el aviso<b>${dur(r.T-b.tA)}</b></div></div>${pide?'<div class="aviso a">Pedir presión por radio: siguen dentro.</div>':''}<div class="aviso v">Retirada avisada a las ${hm(b.tA)}. Pulsar SALIDA cuando estén fuera.</div>`;
     h+=r.c.map((c,k)=>`<div class="bomb ${k===r.lim&&!b.tS?'lim':''}">
       <div class="quien"><b>${esc(c.nombre)}${k===r.lim&&!b.tS?' · va más justo':''}</b><small>Entró con ${c.pIni}${c.rate?` · gasta ${c.rate.toFixed(1)} bar/min`:''}</small></div>
       <div><span>Última ${hm(c.last.t)}</span><b>${bar(c.last.p)}</b></div>
@@ -473,10 +482,16 @@ function guardarLect(id,tipo,t){
   if(q[0]==null&&q[1]==null)return $('err').textContent='Hace falta al menos una presión.';
   for(let k=0;k<2;k++)if(q[k]!=null){const ult=serie(b,k).pop().p;
     if(q[k]>ult+5)return $('err').textContent=`${b.n[k]}: ${q[k]} bar es más que la última lectura (${ult}). Revisa el dato.`}
+  fijarRetirada(b,calc(b)); // antes de que la lectura nueva mueva el límite
   b.lect.push({t,tipo,p:q});b.lect.sort((a,c)=>a.t-c.t);b.undo.push({a:'lect',t});
   save();cerrar();render();
 }
 function aviso(id){const b=binId(id);b.tA=now();b.undo.push({a:'aviso'});save();render()}
+function anular(id){const b=binId(id);
+  abrir(`<h2>Anular la orden de retirada</h2><div class="sub">${esc(b.n[0])} · ${esc(b.n[1])}. Hazlo solo si has comprobado por radio la presión de los dos y decides que sigan.</div>
+  <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="rj-b" data-a="anularok" data-id="${id}">ANULAR ORDEN</button></div>`)}
+function anularOk(id){const b=binId(id);if(!b.tR||calc(b).retC){cerrar();return render()}
+  const o={r:b.tR,t:now()};(b.anul=b.anul||[]).push(o);b.tR=null;b.undo.push({a:'anular'});save();cerrar();render()}
 function salida(id){
   const b=binId(id),u=[0,1].map(k=>serie(b,k).pop().p);
   abrir(`<h2>Salida del binomio</h2><div class="sub">Confirma que ves fuera a los dos y anota la presión final.</div>
@@ -492,7 +507,7 @@ function salidaOk(id){
 }
 function deshacer(id){
   const b=binId(id),u=b.undo[b.undo.length-1];if(!u)return;
-  const txt={lect:'la última lectura de presión',aviso:'el aviso de retirada',salida:'la salida'}[u.a];
+  const txt={lect:'la última lectura de presión',aviso:'el aviso de retirada',salida:'la salida',anular:'la anulación de la orden de retirada'}[u.a];
   abrir(`<h2>Deshacer</h2><div class="sub">Se eliminará ${txt} de ${esc(b.n[0])} · ${esc(b.n[1])}.</div>
   <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="rj-b" data-a="deshacerok" data-id="${id}">DESHACER</button></div>`);
 }
@@ -500,6 +515,7 @@ function deshacerOk(id){
   const b=binId(id),u=b.undo.pop();
   if(u.a==='lect'){const i=b.lect.findIndex(l=>l.t===u.t);if(i>=0)b.lect.splice(i,1)}
   if(u.a==='aviso')b.tA=null;
+  if(u.a==='anular'){const o=(b.anul||[]).pop();if(o)b.tR=o.r}
   if(u.a==='salida'){b.tS=null;b.pSal=null}
   save();cerrar();render();
 }
@@ -514,25 +530,25 @@ function modalConfig(){
   abrir(`<h2>Configuración</h2>
   <label>Tamaño de letra</label>
   <div class="seg">${[[1,'Normal'],[1.2,'Grande'],[1.4,'Muy grande']].map(([v,t])=>`<button class="${(c.txt||1)===v?'sel':''}" data-a="txt" data-v="${v}">${t}</button>`).join('')}</div>
-  <div class="dos"><div><label>Reserva mínima (bar)</label><input id="c_res" type="number" inputmode="numeric" value="${c.reserva}"></div>
-  <div><label>Preaviso de retirada (min)</label><input id="c_pre" type="number" inputmode="numeric" value="${c.preaviso}"></div></div>
-  <div class="dos"><div><label>Botella (litros)</label><input id="c_vol" type="number" step="0.1" inputmode="decimal" value="${c.vol}"></div>
-  <div><label>Presión de carga (bar)</label><input id="c_car" type="number" inputmode="numeric" value="${c.carga}"></div></div>
-  <div class="dos"><div><label>Pedir presión cada (min)</label><input id="c_cad" type="number" inputmode="numeric" value="${c.cad}"></div>
+  <label>Criterio (fijo)</label>
+  <div class="sub"><b>Reserva: ${c.reserva} bar · Pedir presión cada ${c.cad} min.</b> No se puede cambiar desde la app.</div>
+  <div class="dos"><div><label>Preaviso de retirada (min)</label><input id="c_pre" type="number" inputmode="numeric" value="${c.preaviso}"></div>
+  <div><label>Botella (litros)</label><input id="c_vol" type="number" step="0.1" inputmode="decimal" value="${c.vol}"></div></div>
+  <div class="dos"><div><label>Presión de carga (bar)</label><input id="c_car" type="number" inputmode="numeric" value="${c.carga}"></div>
   <div><label>Aire extra para descontaminación (bar)</label><input id="c_ext" type="number" inputmode="numeric" value="${c.extra}"></div></div>
   <div class="dos">  <div><label>Tiempo máximo dentro (min, vacío = sin límite)</label><input id="c_tmx" type="number" inputmode="numeric" value="${c.tmax}"></div></div>
   <label>Sonido y vibración</label>
   <div class="seg"><button class="${c.sonido?'sel':''}" data-a="son" data-v="1">Sí</button><button class="${!c.sonido?'sel':''}" data-a="son" data-v="0">No</button></div>
   <label>Reloj (solo para pruebas en despacho)</label>
   <div class="seg">${[1,10,60].map(v=>`<button class="${c.speed===v?'sel':''}" data-a="vel" data-v="${v}">×${v}</button>`).join('')}</div>
-  <div class="nota"><b>Criterio de retirada (pendiente de validar por el SEPA):</b> se avisa cuando la presión estimada baja de <i>lo gastado en la ida + la reserva</i>. Mientras no comunican la llegada, el límite es la mitad de la presión inicial + la reserva. Si avanzan a una nueva posición, ese gasto se suma a la ida. Manda el bombero que antes llegue a su límite. La presión estimada se extrapola con el consumo entre las dos últimas lecturas. Si hay tiempo máximo, también se avisa al alcanzarlo.</div>
+  <div class="nota"><b>Criterio de retirada (pendiente de validar por el SEPA):</b> se avisa cuando la presión estimada baja de <i>lo gastado en la ida + la reserva</i>. Mientras no comunican la llegada, el límite es la mitad de la presión inicial + la reserva. Si avanzan a una nueva posición, ese gasto se suma a la ida. Manda el bombero que antes llegue a su límite. La presión estimada se extrapola con el consumo entre las dos últimas lecturas. Si hay tiempo máximo, también se avisa al alcanzarlo. La orden de retirada se mantiene hasta que el mando la anule, y se sigue pidiendo presión hasta la salida.</div>
   <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="configok">GUARDAR</button></div>
   <div class="ver">Control ERA · versión ${VERSION}</div>`);
 }
 function configOk(){
   const c=S.cfg;
-  c.reserva=Math.max(50,+$('c_res').value||50);c.preaviso=+$('c_pre').value||0;c.vol=+$('c_vol').value||6.8;c.carga=+$('c_car').value||300;
-  c.cad=Math.max(1,+$('c_cad').value||5);c.extra=Math.max(0,+$('c_ext').value||0);c.tmax=$('c_tmx').value;
+  c.preaviso=+$('c_pre').value||0;c.vol=+$('c_vol').value||6.8;c.carga=+$('c_car').value||300;
+  c.extra=Math.max(0,+$('c_ext').value||0);c.tmax=$('c_tmx').value;
   save();cerrar();render();
 }
 function textoRegistro(){
@@ -543,6 +559,8 @@ function textoRegistro(){
     t+=`\n#${i+1} ${b.n[0]} / ${b.n[1]} — Sector: ${b.sector||'—'}\n`;
     t+=`  Entrada ${hh(b.tE)} · P. inicial ${b.pIni[0]} / ${b.pIni[1]} bar\n`;
     b.lect.forEach(l=>{t+=`  ${{llegada:'Llegada',posicion:'Nueva posición'}[l.tipo]||'Control'} ${hh(l.t)} (+${dur(l.t-b.tE)}) · ${barT(l.p[0])} / ${barT(l.p[1])} bar\n`});
+    (b.anul||[]).forEach(o=>{t+=`  Límite de retirada ${hh(o.r)} · orden anulada por el mando ${hh(o.t)}\n`});
+    if(b.tR)t+=`  Límite de retirada ${hh(b.tR)}\n`;
     t+=`  Aviso retirada ${hh(b.tA)} · Salida ${hh(b.tS)}${b.pSal&&b.pSal.some(x=>x!=null)?` con ${barT(b.pSal[0])} / ${barT(b.pSal[1])} bar`:''}${b.tS?` · Total ${dur(b.tS-b.tE)}`:' · SIGUE DENTRO'}\n`;
     if(lleg)t+=`  Tiempo hasta zona de trabajo: ${dur(lleg.t-b.tE)}\n`;
     if(b.obs)t+=`  Obs.: ${b.obs.replace(/\n/g,' ')}\n`;
@@ -593,7 +611,7 @@ document.addEventListener('click',e=>{
     letra:()=>{const L=[1,1.2,1.4];S.cfg.txt=L[(L.indexOf(S.cfg.txt)+1)%3];save();aplicarLetra();render()},
     lect:()=>modalLect(id,el.dataset.t),
     guardarlect:()=>guardarLect(id,el.dataset.t,+el.dataset.h),
-    aviso:()=>aviso(id),salida:()=>salida(id),salidaok:()=>salidaOk(id),
+    aviso:()=>aviso(id),anular:()=>anular(id),anularok:()=>anularOk(id),salida:()=>salida(id),salidaok:()=>salidaOk(id),
     deshacer:()=>deshacer(id),deshacerok:()=>deshacerOk(id),
     notas:()=>notas(id),notasok:()=>notasOk(id),
     son:()=>{S.cfg.sonido=el.dataset.v==='1';save();modalConfig()},
