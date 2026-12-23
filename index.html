@@ -128,6 +128,7 @@ input,textarea{width:100%;background:#0f1720;color:var(--txt);border:1px solid #
 .rb button,.ncb{background:#46586c;color:#fff;border:0;border-radius:10px;font-size:1.15rem;font-weight:bold;min-height:3rem}
 .ncb{width:100%;margin-top:.4rem;background:transparent;border:1px solid #5d7fa6;font-size:1rem;font-weight:normal}
 .ncb.sel{background:var(--ambar);color:#000;font-weight:bold}
+.ant{font-size:1.15rem;font-weight:bold;padding:.6rem;line-height:1.35}.ant small{font-weight:normal;color:var(--gris)}
 .rst{text-align:center;font-size:.95rem;font-weight:bold;color:var(--ambar);margin-top:.3rem;min-height:1.3rem}.rst.conf{color:#7fe0a8}
 pre{white-space:pre-wrap;background:#0f1720;border:1px solid var(--borde);border-radius:10px;padding:.7rem;font-size:1rem;max-height:45vh;overflow:auto}
 .nota{font-size:1rem;color:var(--gris);line-height:1.45;margin-top:.6rem}
@@ -155,7 +156,7 @@ pre{white-space:pre-wrap;background:#0f1720;border:1px solid var(--borde);border
 <div id="modal"></div>
 
 <script>
-const VERSION='1.2 (23/12/2026) · criterio en borrador';
+const VERSION='1.3 (23/12/2026) · criterio en borrador';
 /* ============ ESTADO ============ */
 const KEY='sepa_control_era_v1';
 let MEM=null;
@@ -218,7 +219,7 @@ function ida(b,k){
   }
   return g;
 }
-function calcB(b,k,T){
+function calcB(b,k,T,rComp){ // rComp: consumo del compañero, para quien aún no tiene consumo propio
   const R=+S.cfg.reserva, pts=serie(b,k), last=pts[pts.length-1];
   let rate=null; // bar/min
   if(pts.length>=2){
@@ -226,12 +227,13 @@ function calcB(b,k,T){
     if(dt>=0.5 && a.p>last.p) rate=(a.p-last.p)/dt;
     else{const f=pts[0],dt2=(last.t-f.t)/60000; if(dt2>=0.5&&f.p>last.p) rate=(f.p-last.p)/dt2;}
   }
+  const prest=!rate&&!!rComp; if(prest)rate=rComp;
   const pEst=rate?Math.max(0,last.p-rate*(T-last.t)/60000):last.p;
   // Con llegada: salir cuando quede lo gastado en la ida + R. Sin llegada: mitad de la inicial + R (más margen a propósito).
   const X=+S.cfg.extra||0, g=ida(b,k);
   const umbral=g!=null?g+R+X:b.pIni[k]/2+R+X;
   const minRet=rate?(pEst-umbral)/rate:null;
-  return{nombre:b.n[k],pIni:b.pIni[k],last,rate,pEst,umbral,minRet,ret:pEst<=umbral};
+  return{nombre:b.n[k],pIni:b.pIni[k],last,rate,prest,pEst,umbral,minRet,ret:pEst<=umbral};
 }
 // Deja fijada la orden de retirada en cuanto se alcanza el límite
 function fijarRetirada(b,r){if(!b.tS&&!b.tA&&!b.tR&&r.retC){b.tR=r.T;save();return true}}
@@ -243,6 +245,7 @@ function marcasEstado(b,T){
 function calc(b){
   const T=b.tS||now();
   const c=[calcB(b,0,T),calcB(b,1,T)];
+  [0,1].forEach(k=>{if(!c[k].rate&&c[1-k].rate&&!c[1-k].prest)c[k]=calcB(b,k,T,c[1-k].rate)});
   const key=x=>x.minRet!=null?x.minRet:(x.pEst-x.umbral)/5;
   const lim=key(c[1])<key(c[0])?1:0;
   const tmax=+S.cfg.tmax;
@@ -359,9 +362,9 @@ function tick(){
     else h+=`<div class="crono"><div class="${pide?'am':''}">${pide?'Pedir presión: retraso':'Pedir presión en'}<b>${pide?dur(r.T-r.me.pendiente):dur(r.me.proxima-r.T)}</b></div>
         <div>Desde el aviso<b>${dur(r.T-b.tA)}</b></div></div>${pide?'<div class="aviso a">Pedir presión por radio: siguen dentro.</div>':''}<div class="aviso v">Retirada avisada a las ${hm(b.tA)}. Pulsar SALIDA cuando estén fuera.</div>`;
     h+=r.c.map((c,k)=>`<div class="bomb ${k===r.lim&&!b.tS?'lim':''}">
-      <div class="quien"><b>${esc(c.nombre)}${k===r.lim&&!b.tS?' · va más justo':''}</b><small>Entró con ${c.pIni}${c.rate?` · gasta ${c.rate.toFixed(1)} bar/min`:''}</small></div>
+      <div class="quien"><b>${esc(c.nombre)}${k===r.lim&&!b.tS?' · va más justo':''}</b><small>Entró con ${c.pIni}${c.prest?' · sin dato propio: consumo del compañero':c.rate?` · gasta ${c.rate.toFixed(1)} bar/min`:''}</small></div>
       <div><span>Última ${hm(c.last.t)}</span><b>${bar(c.last.p)}</b></div>
-      <div><span>${b.tS?'Salió con':'Estimada'}</span><b>${b.tS?bar(b.pSal&&b.pSal[k]):Math.round(c.pEst)}</b></div>
+      <div><span>${b.tS?'Salió con':'Estimada'}</span><b>${b.tS?bar(b.pSal&&b.pSal[k]):c.rate?Math.round(c.pEst):'—'}</b></div>
       <div class="salir"><span>Salir a</span><b>${Math.ceil(c.umbral-1e-6)}</b></div></div>`).join('');
     $('l_'+b.id).innerHTML=h;
   });
@@ -541,7 +544,7 @@ function modalConfig(){
   <div class="seg"><button class="${c.sonido?'sel':''}" data-a="son" data-v="1">Sí</button><button class="${!c.sonido?'sel':''}" data-a="son" data-v="0">No</button></div>
   <label>Reloj (solo para pruebas en despacho)</label>
   <div class="seg">${[1,10,60].map(v=>`<button class="${c.speed===v?'sel':''}" data-a="vel" data-v="${v}">×${v}</button>`).join('')}</div>
-  <div class="nota"><b>Criterio de retirada (pendiente de validar por el SEPA):</b> se avisa cuando la presión estimada baja de <i>lo gastado en la ida + la reserva</i>. Mientras no comunican la llegada, el límite es la mitad de la presión inicial + la reserva. Si avanzan a una nueva posición, ese gasto se suma a la ida. Manda el bombero que antes llegue a su límite. La presión estimada se extrapola con el consumo entre las dos últimas lecturas. Si hay tiempo máximo, también se avisa al alcanzarlo. La orden de retirada se mantiene hasta que el mando la anule, y se sigue pidiendo presión hasta la salida.</div>
+  <div class="nota"><b>Criterio de retirada (pendiente de validar por el SEPA):</b> se avisa cuando la presión estimada baja de <i>lo gastado en la ida + la reserva</i>. Mientras no comunican la llegada, el límite es la mitad de la presión inicial + la reserva. Si avanzan a una nueva posición, ese gasto se suma a la ida. Manda el bombero que antes llegue a su límite. La presión estimada se extrapola con el consumo entre las dos últimas lecturas; si uno no ha comunicado ninguna, con el de su compañero. Si hay tiempo máximo, también se avisa al alcanzarlo. La orden de retirada se mantiene hasta que el mando la anule, y se sigue pidiendo presión hasta la salida.</div>
   <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="ok-b" data-a="configok">GUARDAR</button></div>
   <div class="ver">Control ERA · versión ${VERSION}</div>`);
 }
@@ -567,29 +570,46 @@ function textoRegistro(){
   });
   return t;
 }
-function nombreFichero(){const d=new Date(S.inicio);const p=n=>String(n).padStart(2,'0');return`ERA_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.txt`}
+let HV=null; // registro anterior que se está viendo (null: el de ahora)
+const regTexto=()=>HV?HV.texto:textoRegistro();
+function nombreFichero(){const d=new Date(HV?HV.inicio:S.inicio);const p=n=>String(n).padStart(2,'0');return`ERA_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.txt`}
 function modalRegistro(){
+  HV=null;
   const dentro=S.bins.filter(b=>!b.tS).length;
   abrir(`<h2>Registro de la intervención</h2><div class="sub">Compártelo, descárgalo o cópialo para el parte.</div>
   <pre id="txt">${esc(textoRegistro())}</pre>
   <div class="acciones">${navigator.share?'<button class="ok-b" data-a="compartir">Compartir</button>':''}<button class="ok-b" data-a="descargar">Descargar</button><button class="cn-b" data-a="copiar">Copiar</button></div>
   <div class="acciones"><button class="cn-b" data-a="cerrar">Volver</button><button class="rj-b" data-a="nuevaint">Cerrar intervención</button></div>
+  ${S.hist.length?`<button class="ncb" style="margin:.7rem 0 .9rem" data-a="anteriores">Intervenciones anteriores (${S.hist.length})</button>`:''}
   <div class="err" id="err">${dentro?`Hay ${dentro} binomio(s) sin salida registrada.`:''}</div>`);
 }
+function modalAnteriores(){
+  HV=null;
+  abrir(`<h2>Intervenciones anteriores</h2><div class="sub">Las 10 últimas cerradas en este equipo.</div>
+  ${S.hist.map((h,i)=>`<button class="ncb ant" data-a="veranterior" data-v="${i}">${new Date(h.inicio).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})}<br><small>${(h.texto.match(/^#\d+ /gm)||[]).length} binomio(s) · ${esc((h.texto.match(/^Parque: (.*)$/m)||[])[1]||'—')}</small></button>`).join('')}
+  <div class="acciones"><button class="cn-b" data-a="registro">Volver</button></div>`);
+}
+function verAnterior(i){
+  HV=S.hist[i];if(!HV)return modalAnteriores();
+  abrir(`<h2>Intervención anterior</h2><div class="sub">${new Date(HV.inicio).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})}</div>
+  <pre id="txt">${esc(HV.texto)}</pre>
+  <div class="acciones">${navigator.share?'<button class="ok-b" data-a="compartir">Compartir</button>':''}<button class="ok-b" data-a="descargar">Descargar</button><button class="cn-b" data-a="copiar">Copiar</button></div>
+  <div class="acciones"><button class="cn-b" data-a="anteriores">Volver</button></div><div class="err" id="err"></div>`);
+}
 function nuevaInt(){
-  abrir(`<h2>¿Cerrar la intervención?</h2><div class="sub">Se borra la pantalla. El registro se guarda en este móvil (últimas 10 intervenciones). Compártelo o descárgalo antes si lo necesitas.</div>
+  abrir(`<h2>¿Cerrar la intervención?</h2><div class="sub">Se borra la pantalla. El registro queda en «Registro» › «Intervenciones anteriores» (las 10 últimas de este equipo).</div>
   <div class="acciones"><button class="cn-b" data-a="cerrar">Cancelar</button><button class="rj-b" data-a="nuevaok">CERRAR</button></div>`);
 }
 function nuevaOk(){
-  S.hist.unshift({inicio:S.inicio,texto:textoRegistro()});S.hist=S.hist.slice(0,10);
+  if(S.bins.length)S.hist.unshift({inicio:S.inicio,texto:textoRegistro()});S.hist=S.hist.slice(0,10);
   S.bins=[];S.inicio=now();save();cerrar();render();
 }
 function descargar(){
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([textoRegistro()],{type:'text/plain;charset=utf-8'}));a.download=nombreFichero();document.body.appendChild(a);a.click();a.remove()}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([regTexto()],{type:'text/plain;charset=utf-8'}));a.download=nombreFichero();document.body.appendChild(a);a.click();a.remove()}
   catch(e){$('err').textContent='No se pudo descargar.'}
 }
 async function compartir(){
-  try{await navigator.share({title:'Registro control ERA',text:textoRegistro()})}catch(e){}
+  try{await navigator.share({title:'Registro control ERA',text:regTexto()})}catch(e){}
 }
 
 /* ============ EVENTOS ============ */
@@ -603,7 +623,7 @@ document.addEventListener('click',e=>{
   if(a==='fondo'&&e.target!==el)return;
   ({
     fondo:cerrar,cerrar,nuevo:modalNuevo,entrar,config:modalConfig,configok:configOk,registro:modalRegistro,
-    nuevaint:nuevaInt,nuevaok:nuevaOk,descargar,compartir,
+    anteriores:modalAnteriores,veranterior:()=>verAnterior(+el.dataset.v),nuevaint:nuevaInt,nuevaok:nuevaOk,descargar,compartir,
     filtro:()=>{filtro=el.dataset.v;render()},
     setsec:()=>{$('sec').value=el.dataset.v},
     ind:()=>elegir(el.dataset.v),quitar:()=>{NU.sel[+el.dataset.v]=null;pintarNuevo()},otro:()=>{NU.otro=!NU.otro;pintarNuevo();$('otxt')&&$('otxt').focus()},otrook:otroOk,
@@ -617,7 +637,7 @@ document.addEventListener('click',e=>{
     son:()=>{S.cfg.sonido=el.dataset.v==='1';save();modalConfig()},
     txt:()=>{S.cfg.txt=+el.dataset.v;save();aplicarLetra();modalConfig();render()},
     vel:()=>{setSpeed(+el.dataset.v);modalConfig();render()},
-    copiar:async()=>{try{await navigator.clipboard.writeText(textoRegistro());el.textContent='Copiado ✓'}catch(err){$('err').textContent='No se pudo copiar: mantén pulsado el texto y cópialo a mano.'}}
+    copiar:async()=>{try{await navigator.clipboard.writeText(regTexto());el.textContent='Copiado ✓'}catch(err){$('err').textContent='No se pudo copiar: mantén pulsado el texto y cópialo a mano.'}}
   }[a]||(()=>{}))();
 });
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
